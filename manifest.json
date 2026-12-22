@@ -1,0 +1,10 @@
+{
+  "name": "濟州島自駕遊手冊",
+  "short_name": "濟州自駕遊",
+  "description": "單頁式濟州島旅遊手冊：行程表、即時天氣穿衣建議、韓圜換算與執喼清單",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f6fa",
+  "theme_color": "#0d6ea8",
+  "lang": "zh-Hant-HK"
+}
