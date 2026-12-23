@@ -1,212 +1,538 @@
 /* =========================================================
-   Jeju Island Travel Companion — Main Application Logic
-   Storage: localStorage (itinerary, checklist, rate, weather cache)
-   APIs: Open-Meteo (free, no key), open.er-api.com (optional live rate)
+   Jeju Island Winter Travel Companion — Main Application Logic
+   Trip: 2026/12/31 – 2027/01/04 (5D4N Winter New Year Self-Drive)
+   Features: One-click Pending Meal Switcher + Winter Snow Effect
+   Storage: localStorage (itinerary, checklist, rate, weather, snow)
    ========================================================= */
 
 (() => {
   "use strict";
 
   const STORAGE_KEYS = {
-    itinerary: "jeju_trip_itinerary_v1",
-    checklist: "jeju_trip_checklist_v1",
+    itinerary: "jeju_trip_itinerary_v3",
+    checklist: "jeju_trip_checklist_v2",
     rate: "jeju_trip_krw_to_hkd_v1",
     weather: "jeju_trip_weather_cache_v1",
+    snow: "jeju_trip_snow_enabled_v1",
   };
 
   const DAY_META = {
-    1: { area: "濟州・涯月", title: "Day 1｜西北海岸咖啡與日落", sub: "機場取車 → 東門市場 → 涯月邑 → 挾才" },
-    2: { area: "城山・牛島", title: "Day 2｜東部奇景與牛島慢遊", sub: "城山日出峰 → 廣峙其 → 牛島 → 涉地可支" },
-    3: { area: "山林・西歸浦", title: "Day 3｜高原火山口與南部市場", sub: "山君不離 → 正房瀑布 → 西歸浦偶來市場" },
-    4: { area: "中文・西南", title: "Day 4｜火山海岸與綠茶園", sub: "柱狀節理帶 → 天帝淵 → 雪綠茶園 → 山茶花之丘" },
-    5: { area: "藝文・回程", title: "Day 5｜光影展館與市區手信", sub: "Arte Museum → 觀德亭 → 還車返航" },
+    1: {
+      area: "12/31 城山跨年",
+      title: "Day 1 (12/31 週四)｜濟州市 → 東北海岸 → 城山跨年",
+      sub: "LJ954 抵濟州 → 汗蒸幕補眠 → 朝天/咸德咖啡 → 城山日出節煙花",
+    },
+    2: {
+      area: "01/01 西歸浦",
+      title: "Day 2 (01/01 週五)｜城山 → 西歸浦 → 安德",
+      sub: "Seogwipian → 城邑民俗村 → 휴애리山茶花 → 偶來市場 → 별돈별黑豬",
+    },
+    3: {
+      area: "01/02 1100高地",
+      title: "Day 3 (01/02 週六)｜安德 → 1100 高地 → 濟州市",
+      sub: "O'sulloc → 聖誕博物館 → 山茶花之丘 → 1100高地 → 鯖魚刺身＆酒吧",
+    },
+    4: {
+      area: "01/03 涯月蓮洞",
+      title: "Day 4 (01/03 週日)｜涯月 → 下貴 → 蓮洞",
+      sub: "Unidam → 漢潭海岸咖啡 → 노라바海鮮拉麵 → 醬油蟹 → 蓮洞購物宵夜",
+    },
+    5: {
+      area: "01/04 舊城返港",
+      title: "Day 5 (01/04 週一)｜濟州市舊城區 → 蓮洞免稅店 → 還車返港",
+      sub: "올래국수 → 舊城區文創＆東門市場 → 빵긋鹽麵包 → 還車 UO641 返港",
+    },
   };
 
   const DEFAULT_ITINERARY = [
-    // Day 1
+    // ================= DAY 1 — 2026/12/31 (星期四) =================
     {
       id: "d1-1",
       day: 1,
-      time: "10:00",
-      name: "濟州國際機場取車",
+      time: "02:10",
+      name: "抵達濟州國際機場 (Jin Air LJ954)",
       category: "交通",
       address: "제주특별자치도 제주시 공항로 2",
-      note: "記住帶齊護照、香港車牌、國際駕駛執照及預約信用卡。取車前拍低車身一圈作記錄。",
+      note: "02:10 香港 (HKG) 起飛 → 06:10 飛抵濟州國際機場 (CJU)（2 人同行）。",
     },
     {
       id: "d1-2",
       day: 1,
-      time: "11:15",
-      name: "東門傳統市場（午餐＆手信）",
-      category: "美食",
-      address: "제주특별자치도 제주시 관덕로14길 20",
-      note: "必試黑豬肉卷、柑橘大福、濟州紫菜包飯。新鮮柑橘唔好帶返香港，加工果乾／朱古力就可以寄艙。",
+      time: "06:30",
+      name: "SK Rent-a-car 取車 (Kia Seltos)",
+      category: "交通",
+      address: "SK렌터카 제주지점",
+      note: "機場 5 號閘出口前往 Rent-a-Car House，於 Zone 1 Platform 2 搭乘頭班接駁車（06:30）取車。已購 Full CDW 全險，取車前拍低車身一圈作記錄。",
     },
     {
       id: "d1-3",
       day: 1,
-      time: "13:15",
-      name: "龍頭岩",
-      category: "景點",
-      address: "제주특별자치도 제주시 용두암길 15",
-      note: "離機場約 15 分鐘車程，係火山熔岩形成嘅經典海蝕岩，海岸風大記得帶外套。",
+      time: "08:30",
+      name: "早餐：은희네해장국 노형점 (Eun-hee Haejangguk 老衡店)",
+      category: "美食",
+      address: "은희네해장국 노형점 제주시 노형동",
+      note: "【已確認】主店（一徒店）逢星期四休息，老衡店 24 小時營業並設免費停車場。主打濟州式牛肉解酒湯（소고기해장국，含牛骨湯、牛肉片、白菜乾 우거지、芽菜及牛血 선지）；想清淡／唔辣可要求辣醬（다대기）另上。",
     },
     {
       id: "d1-4",
       day: 1,
-      time: "15:00",
-      name: "涯月邑 Bomnal 海岸咖啡店（봄날카페）",
-      category: "咖啡店",
-      address: "제주특별자치도 제주시 애월읍 애월로1길 25",
-      note: "面向透明海景超好影！低消每人一杯飲品，可順便行旁邊嘅漢潭海岸散步路，泊車位有限建議行遠少少。",
+      time: "09:00",
+      name: "行前待辦：預先聯絡 Jeju Banhakra Pension 宿主",
+      category: "住宿",
+      address: "제주특별자치도 제주시 명림로 61",
+      note: "【重要提醒】預先通知 1/2–1/4 住宿 Jeju Banhakra Pension 宿主，1 月 2 日預計約 17:30–18:00 遲到到達辦理 Check-in。",
     },
     {
       id: "d1-5",
       day: 1,
-      time: "17:15",
-      name: "挾才海水浴場日落",
+      time: "09:30",
+      name: "도두해수파크 (Dodu Haesu Park) 汗蒸幕",
       category: "景點",
-      address: "제주특별자치도 제주시 한림읍 한림로 329-10",
-      note: "濟州西部最著名白沙灘，遠望飛揚島配黃昏日落非常治癒，附近有唔少海景海鮮拉麵店。",
+      address: "도두해수파크 제주시 도두동",
+      note: "紅眼機落地後汗蒸幕補眠休息叉電。",
     },
-    // Day 2
+    {
+      id: "d1-6",
+      day: 1,
+      time: "11:30",
+      name: "Gyul Gyul Store 道頭店 (귤귤스토어 도두점)",
+      category: "購物",
+      address: "귤귤스토어 도두점",
+      note: "濟州橘子主題雜貨及伴手禮選物店。",
+    },
+    {
+      id: "d1-7",
+      day: 1,
+      time: "12:00",
+      name: "東北海岸兜風：943studio & Audrant Bakery",
+      category: "咖啡店",
+      address: "오드랑베이커리 제주시 조천읍 함덕리",
+      note: "沿朝天／咸德（조천 / 함덕）海岸線前往 943studio 及 Audrant Bakery（오드랑베이커리）。",
+    },
+    {
+      id: "d1-8",
+      day: 1,
+      time: "13:00",
+      name: "Object Jeju (오브젝트 제주) & Cafe Layered",
+      category: "咖啡店",
+      address: "오브젝트 제주",
+      note: "文創選物及英式鬆餅咖啡店（카페 레이어드）。（註：London Bagel Museum 已取消）",
+    },
+    {
+      id: "d1-9",
+      day: 1,
+      time: "14:30",
+      name: "午餐：명진전복 (Myeongjin Jeonbok / 明珍鮑魚)",
+      category: "美食",
+      address: "명진전복 제주시 구좌읍 해맞이해안로 1282",
+      note: "招牌鮑魚石鍋飯、烤鮑魚。",
+    },
+    {
+      id: "d1-10",
+      day: 1,
+      time: "16:00",
+      name: "Orrrn Cafe (오르른)",
+      category: "咖啡店",
+      address: "오르른 서귀포시 성산읍",
+      note: "城山海岸線落地玻璃景觀咖啡店。",
+    },
+    {
+      id: "d1-11",
+      day: 1,
+      time: "17:00",
+      name: "城山住宿 Check-in & 涉地可支",
+      category: "住宿",
+      address: "제주특별자치도 서귀포시 성산읍 일주동로 5177-20",
+      note: "入住「서귀포감성숙소 제주독채펜션 바다점」（01/01 09:30 Check-out）；視乎天氣前往涉地可支（섭지코지）或於民宿休息。",
+    },
+    {
+      id: "d1-12",
+      day: 1,
+      time: "18:30",
+      name: "晚餐：제주로운청해원（城山烤帶魚）",
+      category: "美食",
+      address: "제주로운청해원 서귀포시 성산읍",
+      note: "【已選 Option A（目前偏向）】營業至 21:30，時間充裕唔使趕閂門。（已剔除查無實店資料的 성산갈치맛집）",
+      mealTitle: "Day 1 (12/31) 18:30 城山烤帶魚晚餐",
+      selectedOption: "A",
+      options: [
+        {
+          key: "A",
+          label: "Option A（目前偏向）",
+          name: "제주로운청해원",
+          shortDesc: "營業至 21:30・時間充裕",
+          fullTitle: "晚餐：제주로운청해원（城山烤帶魚）",
+          address: "제주로운청해원 서귀포시 성산읍",
+          note: "【已選 Option A（目前偏向）】營業至 21:30，時間充裕唔使趕閂門。（已剔除查無實店資料的 성산갈치맛집）",
+        },
+        {
+          key: "B",
+          label: "Option B",
+          name: "성산일출봉해송갈치전문",
+          shortDesc: "營業至 20:00・需早到",
+          fullTitle: "晚餐：성산일출봉해송갈치전문（城山烤帶魚）",
+          address: "성산일출봉해송갈치전문 서귀포시 성산읍",
+          note: "【已選 Option B】營業至 20:00，需留意 18:30 準時入座避免趕閂門。（已剔除查無實店資料的 성산갈치맛집）",
+        },
+      ],
+    },
+    {
+      id: "d1-13",
+      day: 1,
+      time: "23:40",
+      name: "城山日出節跨年倒數＆煙花 (성산일출제)",
+      category: "景點",
+      address: "성산일출봉 서귀포시 성산읍",
+      note: "晚餐後先返住宿休息；23:40 參加城山日出節倒數儀式，00:00–00:07 觀賞跨年煙花（不上山看日出）。留待 27/12 查閱官方泊車及接駁公告，避免前往僅得 33 個車位的小型停車場。",
+    },
+
+    // ================= DAY 2 — 2027/01/01 (星期五) =================
     {
       id: "d2-1",
       day: 2,
-      time: "08:30",
-      name: "城山日出峰",
-      category: "景點",
-      address: "제주특별자치도 서귀포시 성산읍 일주동로 4280",
-      note: "世界自然遺產！建議著好行嘅波鞋，免費路線可睇海女表演區同海岸線，付費路線約 20-30 分鐘攻頂。",
+      time: "09:30",
+      name: "城山住宿 Check-out",
+      category: "住宿",
+      address: "제주특별자치도 서귀포시 성산읍 일주동로 5177-20",
+      note: "退房離開 서귀포감성숙소 제주독채펜션 바다점。",
     },
     {
       id: "d2-2",
       day: 2,
-      time: "11:00",
-      name: "廣峙其海邊（광치기해변）",
-      category: "景點",
-      address: "제주특별자치도 서귀포시 성산읍 고성리 224-33",
-      note: "退潮時影城山日出峰全景同綠色苔蘚岩石嘅最佳位置，離日出峰只需 5 分鐘車程。",
+      time: "10:00",
+      name: "早餐：서귀피안 베이커리 (Seogwipian Bakery)",
+      category: "咖啡店",
+      address: "서귀피안 베이커리 서귀포시 성산읍",
+      note: "城山海景麵包咖啡店。",
     },
     {
       id: "d2-3",
       day: 2,
-      time: "12:30",
-      name: "牛島環島遊（城山港乘船）",
+      time: "11:00",
+      name: "성읍민속마을 (城邑民俗村 / Seongeup Folk Village)",
       category: "景點",
-      address: "제주특별자치도 제주시 우도면 연평리 산18-2",
-      note: "於城山港碼頭買來回船票，需填寫乗船申報書並出示護照。上島必食牛島花生雪糕同海女海鮮麵！",
+      address: "성읍민속마을 서귀포시 표선면",
+      note: "濟州傳統茅草屋聚落。",
     },
     {
       id: "d2-4",
       day: 2,
-      time: "16:30",
-      name: "涉地可支（섭지코지）",
+      time: "11:30",
+      name: "휴애리 자연생활공원 (Hueree Natural Life Park)",
       category: "景點",
-      address: "제주특별자치도 서귀포시 성산읍 섭지코지로 262",
-      note: "遼闊草原配黑色玄武岩燈塔海岸線，亦係多套經典韓劇取景地，黃昏影相極靚。",
+      address: "휴애리 자연생활공원 서귀포시 남원읍",
+      note: "冬季山茶花季賞花拍照。",
     },
-    // Day 3
+    {
+      id: "d2-5",
+      day: 2,
+      time: "13:00",
+      name: "午餐：매일올레시장 (西歸浦每日偶來市場)",
+      category: "美食",
+      address: "서귀포매일올레시장 서귀포시 중앙로62번길 18",
+      note: "市場掃街午餐，有蓋步行街行得舒服。",
+    },
+    {
+      id: "d2-6",
+      day: 2,
+      time: "14:30",
+      name: "Sumdo 숨도 café",
+      category: "咖啡店",
+      address: "숨도 서귀포시",
+      note: "庭園自然景觀咖啡店。",
+    },
+    {
+      id: "d2-7",
+      day: 2,
+      time: "16:00",
+      name: "安德住宿 Check-in：제주 하뭄 (Airbnb)",
+      category: "住宿",
+      address: "제주특별자치도 서귀포시 안덕면 서광리 204-1",
+      note: "入住 Airbnb「제주 하뭄」（01/02 09:30 Check-out）。",
+    },
+    {
+      id: "d2-8",
+      day: 2,
+      time: "18:30",
+      name: "晚餐：별돈별 중문귤밭본점",
+      category: "美食",
+      address: "별돈별 중문귤밭본점 서귀포시",
+      note: "【已訂位 2 位】橘子園景觀濟州黑豬肉燒烤。",
+    },
+    {
+      id: "d2-9",
+      day: 2,
+      time: "21:00",
+      name: "返回安德 Airbnb 休息",
+      category: "住宿",
+      address: "제주특별자치도 서귀포시 안덕면 서광리 204-1",
+      note: "返回 제주 하뭄 休息。",
+    },
+
+    // ================= DAY 3 — 2027/01/02 (星期六) =================
     {
       id: "d3-1",
       day: 3,
       time: "09:30",
-      name: "山君不離（산굼부리）",
-      category: "景點",
-      address: "제주특별자치도 제주시 조천읍 비자림로 768",
-      note: "稀罕平地火山口，秋冬滿山芒草超浪漫。步道平緩易行，預計停留約 1 至 1.5 小時。",
+      name: "安德 Airbnb Check-out → O'sulloc 綠茶博物館",
+      category: "咖啡店",
+      address: "오설록 티 뮤지엄 서귀포시 안덕면 신화역사로 15",
+      note: "09:30 退房出發前往 오설록 티 뮤지엄。",
     },
     {
       id: "d3-2",
       day: 3,
-      time: "11:45",
-      name: "Aqua Planet 附近海景午餐 / 城邑休憩",
-      category: "美食",
-      address: "제주특별자치도 서귀포시 성산읍 섭지코지로 95",
-      note: "可按天氣彈性決定：晴天順路南下西歸浦；落雨嘅話就可以入 Aqua Planet 室內水族館。",
+      time: "10:30",
+      name: "Weihnachten Christmas Museum (바이나흐튼 크리스마스 박물관)",
+      category: "景點",
+      address: "바이나흐튼 크리스마스 박물관 서귀포시 안덕면",
+      note: "歐風聖誕主題博物館。",
     },
     {
       id: "d3-3",
       day: 3,
-      time: "14:45",
-      name: "正房瀑布（정방폭포）",
+      time: "11:30",
+      name: "카멜리아힐 (Camellia Hill 山茶花之丘)",
       category: "景點",
-      address: "제주특별자치도 서귀포시 칠십리로214번길 37",
-      note: "亞洲少數直接落入大海嘅瀑布！落樓梯少少陡，著防滑鞋行會安全啲。",
+      address: "카멜리아힐 서귀포시 안덕면 병악로 166",
+      note: "冬季山茶花庭園。",
     },
     {
       id: "d3-4",
       day: 3,
-      time: "17:00",
-      name: "西歸浦每日偶來市場（서귀포매일올레시장）",
-      category: "購物",
-      address: "제주특별자치도 서귀포시 중앙로62번길 18",
-      note: "南部最大傳統市場，有蓋步行街唔怕落雨！推薦橘子果汁、蒜香麵包、即燒龍蝦芝士同烤肉串。",
+      time: "13:00",
+      name: "午餐：숨비나리 신화월드점（安德參雞湯）",
+      category: "美食",
+      address: "숨비나리 신화월드점 서귀포시 안덕면",
+      note: "【已選 Option A】星期六營業｜主打參雞湯，唔辣穩陣之選。",
+      mealTitle: "Day 3 (01/02) 13:00 安德區午餐",
+      selectedOption: "A",
+      options: [
+        {
+          key: "A",
+          label: "Option A",
+          name: "숨비나리 신화월드점",
+          shortDesc: "參雞湯・唔辣穩陣",
+          fullTitle: "午餐：숨비나리 신화월드점（安德參雞湯）",
+          address: "숨비나리 신화월드점 서귀포시 안덕면",
+          note: "【已選 Option A】星期六營業｜主打參雞湯，唔辣穩陣之選。",
+        },
+        {
+          key: "B",
+          label: "Option B",
+          name: "서광춘희",
+          shortDesc: "海膽拌飯／海鮮拉麵",
+          fullTitle: "午餐：서광춘희（海膽拌飯／海鮮拉麵）",
+          address: "서광춘희 서귀포시 안덕면",
+          note: "【已選 Option B】星期六營業｜主打海膽拌飯／海鮮拉麵（如點拉麵需先問清楚辣度）。",
+        },
+      ],
     },
-    // Day 4
+    {
+      id: "d3-5",
+      day: 3,
+      time: "13:30",
+      name: "查閱 1100 公路路況與管制 → 1100 高地",
+      category: "景點",
+      address: "1100고지 휴게소",
+      note: "查閱濟州警察廳（제주경찰청）及濟州交通情報中心（제주교통정보센터）即時公告與 CCTV；天氣及路況良好先開車上 1100 高地（1100고지），並於 15:30–16:00 前落山（如封路則改行海岸線）。",
+    },
+    {
+      id: "d3-6",
+      day: 3,
+      time: "17:30",
+      name: "濟州市住宿 Check-in：Jeju Banhakra Pension",
+      category: "住宿",
+      address: "제주특별자치도 제주시 명림로 61",
+      note: "預計 17:30–18:00 辦理遲到 Check-in（봉개동，01/04 早上退房）。",
+    },
+    {
+      id: "d3-7",
+      day: 3,
+      time: "18:30",
+      name: "晚餐：노도고등어회 (Nodo Mackerel Sashimi / 鯖魚刺身)",
+      category: "美食",
+      address: "제주특별자치도 제주시 서해안로 364",
+      note: "由 Banhakra 駕車前往約 25–30 分鐘，預計 18:30–19:00 到達（唔好硬趕 18:00）。晚餐期間（約 19:30–20:00）留意 CatchTable Global 遙距排隊／取票前往酒吧。",
+    },
+    {
+      id: "d3-8",
+      day: 3,
+      time: "21:00",
+      name: "酒吧：포티파이브 (Fortyfive)",
+      category: "美食",
+      address: "포티파이브 제주시 연동",
+      note: "地點：濟州市蓮洞（제주시 연동）。【重要提醒】來回務必搭的士／Kakao T（切勿酒後自駕）。",
+    },
+
+    // ================= DAY 4 — 2027/01/03 (星期日) =================
     {
       id: "d4-1",
       day: 4,
-      time: "09:30",
-      name: "大浦海岸柱狀節理帶",
-      category: "景點",
-      address: "제주특별자치도 서귀포시 이어도로 36-30",
-      note: "壯觀嘅六角形黑色玄武岩柱，海浪拍打時好震撼，泊車方便。",
+      time: "09:45",
+      name: "提早出發前往涯月",
+      category: "交通",
+      address: "제주시 애월읍",
+      note: "提早約 30 分鐘出門，由 Banhakra 駕車前往涯月約 35–45 分鐘。",
     },
     {
       id: "d4-2",
       day: 4,
-      time: "11:15",
-      name: "天帝淵瀑布（천제연폭포）",
-      category: "景點",
-      address: "제주특별자치도 서귀포시 천제연로 132",
-      note: "三段式翡翠色瀑布，可順道行埋白色仙臨橋俯瞰整個溪谷景色。",
+      time: "10:30",
+      name: "유니담 café (Unidam Cafe)",
+      category: "咖啡店",
+      address: "유니담 제주시 한림읍",
+      note: "翰林（한림）咖啡店。",
     },
     {
       id: "d4-3",
       day: 4,
-      time: "14:00",
-      name: "O'sulloc 雪綠茶博物館（오설록 티 뮤지엄）",
+      time: "11:30",
+      name: "봄날 (Bomnal) / 해지개 (Haejigae) café",
       category: "咖啡店",
-      address: "제주특별자치도 서귀포시 안덕면 신화역사로 15",
-      note: "必試綠茶雪糕、綠茶蛋捲同買茶葉手信；行出對面馬路就係一大片免費綠茶田打卡位。",
+      address: "봄날카페 제주시 애월읍 애월로1길 25",
+      note: "涯月漢潭海岸步道（한담해안산책로）海景咖啡店。",
     },
     {
       id: "d4-4",
       day: 4,
-      time: "16:00",
-      name: "山茶花之丘（Camellia Hill）",
-      category: "景點",
-      address: "제주특별자치도 서귀포시 안덕면 병악로 166",
-      note: "冬季山茶花、春夏繡球花都非常靚，園內亦有好多打卡位同溫室咖啡館。",
+      time: "12:15",
+      name: "午餐：노라바 (Noraba 海鮮拉麵)",
+      category: "美食",
+      address: "제주특별자치도 제주시 애월읍 구엄길 100",
+      note: "12:15 CatchTable Global 遙距取票，預計 12:45–13:00 入座（留意 14:00–15:00 為午休時間）。點餐記得叫「순한맛」（最唔辣嗰級）。",
     },
-    // Day 5
+    {
+      id: "d4-5",
+      day: 4,
+      time: "14:30",
+      name: "涯月海岸／café 慢活",
+      category: "景點",
+      address: "한담해안산책로 제주시 애월읍",
+      note: "自由沿海散步或歎咖啡。（註：Arte Museum 已取消）",
+    },
+    {
+      id: "d4-6",
+      day: 4,
+      time: "17:00",
+      name: "早晚餐：보배쌤보리김치와게장 하귀점",
+      category: "美食",
+      address: "보배쌤보리김치와게장 하귀점 제주시 애월읍",
+      note: "地點：涯月邑下貴（애월읍 하귀）— 招牌醬油蟹及白切肉。",
+    },
+    {
+      id: "d4-7",
+      day: 4,
+      time: "19:30",
+      name: "蓮洞購物圈：누웨마루거리 (Nuwemaru Street) ／免稅店",
+      category: "購物",
+      address: "누웨마루거리 제주시 연동",
+      note: "泊一次車集中逛街購物。",
+    },
+    {
+      id: "d4-8",
+      day: 4,
+      time: "21:30",
+      name: "宵夜：화수목 보리짚불구이 연동점（蓮洞黑豬肉）",
+      category: "美食",
+      address: "화수목 보리짚불구이 연동점 제주시 연동",
+      note: "【已選 Option A】明確營業至 24:00，蓮洞宵夜黑豬肉較穩陣。",
+      mealTitle: "Day 4 (01/03) 21:30 蓮洞宵夜黑豬肉",
+      selectedOption: "A",
+      options: [
+        {
+          key: "A",
+          label: "Option A",
+          name: "화수목 보리짚불구이 연동점",
+          shortDesc: "明確開到 24:00・較穩陣",
+          fullTitle: "宵夜：화수목 보리짚불구이 연동점（蓮洞黑豬肉）",
+          address: "화수목 보리짚불구이 연동점 제주시 연동",
+          note: "【已選 Option A】明確營業至 24:00，蓮洞宵夜黑豬肉較穩陣。",
+        },
+        {
+          key: "B",
+          label: "Option B",
+          name: "돌담흑돼지 연동본점",
+          shortDesc: "營業時間各來源不一",
+          fullTitle: "宵夜：돌담흑돼지 연동본점（蓮洞黑豬肉）",
+          address: "돌담흑돼지 연동본점 제주시 연동",
+          note: "【已選 Option B】各來源顯示營業時間不一致，唔好預一定開到 02:00，建議出發前確認。",
+        },
+      ],
+    },
+    {
+      id: "d4-9",
+      day: 4,
+      time: "23:00",
+      name: "返回 Jeju Banhakra Pension 休息",
+      category: "住宿",
+      address: "제주특별자치도 제주시 명림로 61",
+      note: "返回濟州市住宿休息。",
+    },
+
+    // ================= DAY 5 — 2027/01/04 (星期一) =================
     {
       id: "d5-1",
       day: 5,
-      time: "10:00",
-      name: "Arte Museum Jeju（光影美術館）",
-      category: "景點",
-      address: "제주특별자치도 제주시 애월읍 어림비로 478",
-      note: "全室內沉浸式數碼光影藝術館，超適合最後一日輕鬆影相避風雨，建議預留約 1.5 小時。",
+      time: "08:00",
+      name: "早餐：올래국수 본점 (Ollae Guksu 豬肉湯麵)",
+      category: "美食",
+      address: "올래국수 제주시 귀아랑길 24",
+      note: "08:00 開門，可早起直接前往食麵避開排隊人潮，毋須等退房後先去（食完再返民宿執拾退房）。",
     },
     {
       id: "d5-2",
       day: 5,
-      time: "12:45",
-      name: "觀德亭＆市區咖啡手信時間",
+      time: "11:00",
+      name: "舊城區購物步行圈 (구제주)",
       category: "購物",
-      address: "제주특별자치도 제주시 관덕로 19",
-      note: "行下舊濟州市區、買埋最後嘅濟州柑橘朱古力同護膚品，順路去入滿油準備還車。",
+      address: "동문재래시장 제주시 관덕로14길 20",
+      note: "步行路線：Classic Moongusa → The Islander → Planer House → 七星街（칠성로）→ Uyuyu → slo-mo → umu 布丁（우무）→ 東門市場（동문재래시장）。",
     },
     {
       id: "d5-3",
       day: 5,
+      time: "14:30",
+      name: "빵긋 (Ppanggeut 鹽麵包)",
+      category: "咖啡店",
+      address: "빵긋 제주시",
+      note: "濟州市人氣鹽麵包店。",
+    },
+    {
+      id: "d5-4",
+      day: 5,
       time: "15:00",
-      name: "濟州國際機場還車＆登機",
+      name: "蓮洞免稅店",
+      category: "購物",
+      address: "신라면세점 제주점 제주시 연동",
+      note: "最後採購補貨。",
+    },
+    {
+      id: "d5-5",
+      day: 5,
+      time: "17:15",
+      name: "入油及 SK Rent-a-car 還車",
+      category: "交通",
+      address: "SK렌터카 제주지점",
+      note: "入滿油後還車，並搭乘接駁車前往濟州國際機場。",
+    },
+    {
+      id: "d5-6",
+      day: 5,
+      time: "18:00",
+      name: "機場手續＆提取免稅品",
       category: "交通",
       address: "제주특별자치도 제주시 공항로 2",
-      note: "建議起飛前最少 2.5–3 小時到達租車公司還車，再坐穿梭巴士去機場辦理登機手續。",
+      note: "辦理登機手續及於機場提領區提取免稅品。",
+    },
+    {
+      id: "d5-7",
+      day: 5,
+      time: "20:00",
+      name: "返抵香港 (HK Express UO641)",
+      category: "交通",
+      address: "제주특별자치도 제주시 공항로 2",
+      note: "20:00 濟州 (CJU) 起飛 → 22:30 返抵香港國際機場 (HKG)。",
     },
   ];
 
@@ -214,21 +540,21 @@
     { id: "c1", text: "護照（有效期 6 個月以上）", category: "證件與自駕", done: false },
     { id: "c2", text: "國際駕駛執照（IDP）", category: "證件與自駕", done: false },
     { id: "c3", text: "香港正式駕駛執照正本", category: "證件與自駕", done: false },
-    { id: "c4", text: "實體信用卡（租車按金＆韓國消費）", category: "證件與自駕", done: false },
-    { id: "c5", text: "韓國 eSIM / SIM 卡或 Wi-Fi 蛋", category: "電子設備", done: false },
+    { id: "c4", text: "實體信用卡（SK 租車＆韓國消費）", category: "證件與自駕", done: false },
+    { id: "c5", text: "韓國 eSIM / SIM 卡", category: "電子設備", done: false },
     { id: "c6", text: "韓國兩腳圓形插頭（Type C / F）", category: "電子設備", done: false },
     { id: "c7", text: "車載手機架＆充電線（睇 Naver Map 必備）", category: "電子設備", done: false },
     { id: "c8", text: "流動電源（尿袋）— 記得跟身寄艙唔准放", category: "電子設備", done: false },
-    { id: "c9", text: "防風外套（濟州海風好勁）", category: "衣物配件", done: false },
-    { id: "c10", text: "好行嘅波鞋／防滑行山鞋", category: "衣物配件", done: false },
-    { id: "c11", text: "疊穿長袖衫、保暖衣物及襪", category: "衣物配件", done: false },
-    { id: "c12", text: "輕便雨褸或折疊傘", category: "衣物配件", done: false },
-    { id: "c13", text: "保濕潤唇膏、護手霜與面霜", category: "護膚與藥品", done: false },
+    { id: "c9", text: "厚羽絨／防風保暖外套（跨年海風及 1100 高地凍）", category: "衣物配件", done: false },
+    { id: "c10", text: "好行防滑波鞋（城山＆山茶花庭園步行用）", category: "衣物配件", done: false },
+    { id: "c11", text: "發熱內衣、毛衣、冷帽、頸巾及手套", category: "衣物配件", done: false },
+    { id: "c12", text: "輕便雨具或防水外套", category: "衣物配件", done: false },
+    { id: "c13", text: "保濕潤唇膏、護手霜與高保濕面霜", category: "護膚與藥品", done: false },
     { id: "c14", text: "個人常備藥（感冒、腸胃、止痛、膠布）", category: "護膚與藥品", done: false },
-    { id: "c15", text: "防曬霜同太陽眼鏡", category: "護膚與藥品", done: false },
-    { id: "c16", text: "預先裝好 Naver Map、Kakao T、Papago", category: "其他必備", done: false },
-    { id: "c17", text: "少量韓圜現金（傳統市場小食檔好用）", category: "其他必備", done: false },
-    { id: "c18", text: "環保摺疊袋（買手信同超市好用）", category: "其他必備", done: false },
+    { id: "c15", text: "暖包（跨年倒數及山區保暖必備）", category: "護膚與藥品", done: false },
+    { id: "c16", text: "預先裝好 Naver Map、Kakao T、CatchTable Global", category: "其他必備", done: false },
+    { id: "c17", text: "少量韓圜現金（偶來市場及東門市場小食好用）", category: "其他必備", done: false },
+    { id: "c18", text: "環保摺疊袋（買手信同免稅品好用）", category: "其他必備", done: false },
   ];
 
   // App state
@@ -242,6 +568,7 @@
     rateSource: "預設參考匯率",
     weatherData: null,
     forecastCity: "jeju",
+    snowEnabled: true,
   };
 
   // DOM helpers
@@ -308,6 +635,118 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
+  // ================= WINTER SNOWFALL EFFECT =================
+  function initSnowfall() {
+    const canvas = $("snow-canvas");
+    const toggleBtn = $("snow-toggle-btn");
+    const toggleLabel = $("snow-toggle-label");
+    if (!canvas || !toggleBtn) return;
+
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const savedPref = safeReadJSON(STORAGE_KEYS.snow, !prefersReduced);
+    state.snowEnabled = Boolean(savedPref);
+
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let flakes = [];
+    let rafId = null;
+    let tick = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(55, Math.max(24, Math.floor(width / 22)));
+      while (flakes.length < targetCount) {
+        flakes.push(createFlake(true));
+      }
+      if (flakes.length > targetCount) {
+        flakes.length = targetCount;
+      }
+    }
+
+    function createFlake(randomY = false) {
+      const layer = Math.random(); // 0 = far, 1 = close
+      return {
+        x: Math.random() * (width || window.innerWidth),
+        y: randomY ? Math.random() * (height || window.innerHeight) : -10,
+        r: 1.4 + layer * 2.6,
+        vy: 0.45 + layer * 0.95,
+        vx: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + layer * 0.48,
+      };
+    }
+
+    function renderFrame() {
+      if (!state.snowEnabled || document.hidden) {
+        rafId = null;
+        return;
+      }
+      tick += 0.012;
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < flakes.length; i += 1) {
+        const f = flakes[i];
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(tick + f.phase) * 0.35;
+
+        if (f.y > height + 10) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x > width + 10) f.x = -10;
+        if (f.x < -10) f.x = width + 10;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+        ctx.shadowColor = "rgba(148, 197, 238, 0.55)";
+        ctx.shadowBlur = 4;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      rafId = requestAnimationFrame(renderFrame);
+    }
+
+    function applySnowState() {
+      canvas.classList.toggle("is-hidden", !state.snowEnabled);
+      toggleBtn.classList.toggle("is-on", state.snowEnabled);
+      toggleBtn.setAttribute("aria-pressed", String(state.snowEnabled));
+      toggleLabel.textContent = state.snowEnabled ? "飄雪 ON" : "飄雪 OFF";
+
+      if (state.snowEnabled) {
+        if (!rafId) rafId = requestAnimationFrame(renderFrame);
+      } else {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        ctx.clearRect(0, 0, width, height);
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      state.snowEnabled = !state.snowEnabled;
+      safeWriteJSON(STORAGE_KEYS.snow, state.snowEnabled);
+      applySnowState();
+      showToast(state.snowEnabled ? "❄️ 已開啟濟州冬日飄雪效果" : "已關閉飄雪效果");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.snowEnabled && !rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+    applySnowState();
+  }
+
   // ================= TAB NAVIGATION =================
   function switchTab(tabName) {
     state.activeTab = tabName;
@@ -336,9 +775,15 @@
     });
   }
 
-  // ================= ITINERARY =================
+  // ================= ITINERARY & PENDING MEALS SWITCHER =================
+  function cloneDefaultItinerary() {
+    return DEFAULT_ITINERARY.map((item) => ({
+      ...item,
+      options: item.options ? item.options.map((opt) => ({ ...opt })) : undefined,
+    }));
+  }
+
   function loadItineraryFromStorageOrHash() {
-    // Check URL hash first (for shared links between user & Karpik)
     const hash = window.location.hash || "";
     const match = hash.match(/trip=([A-Za-z0-9_-]+)/);
     if (match) {
@@ -347,7 +792,6 @@
         if (Array.isArray(imported) && imported.length > 0 && imported[0].name) {
           state.itinerary = imported;
           safeWriteJSON(STORAGE_KEYS.itinerary, state.itinerary);
-          // Clean URL hash gently so refreshing later keeps local edits
           history.replaceState(null, "", window.location.pathname + window.location.search);
           showToast("已載入分享行程！");
           return;
@@ -361,12 +805,101 @@
     if (Array.isArray(saved) && saved.length > 0) {
       state.itinerary = saved;
     } else {
-      state.itinerary = DEFAULT_ITINERARY.map((item) => ({ ...item }));
+      state.itinerary = cloneDefaultItinerary();
     }
   }
 
   function saveItinerary() {
     safeWriteJSON(STORAGE_KEYS.itinerary, state.itinerary);
+  }
+
+  function selectPendingMealOption(itemId, optionKey, jumpToDay = false) {
+    const item = state.itinerary.find((x) => x.id === itemId);
+    if (!item || !Array.isArray(item.options)) return;
+    const chosen = item.options.find((opt) => opt.key === optionKey);
+    if (!chosen) return;
+
+    item.selectedOption = chosen.key;
+    item.name = chosen.fullTitle || chosen.name;
+    item.address = chosen.address;
+    item.note = chosen.note;
+
+    saveItinerary();
+    if (jumpToDay) {
+      state.activeDay = Number(item.day);
+      renderDayStrip();
+    }
+    renderItineraryList();
+    renderOverviewPendingMeals();
+    showToast(`已切換為 Option ${chosen.key}：${chosen.name}`);
+  }
+
+  function renderOverviewPendingMeals() {
+    const container = $("overview-pending-meals");
+    if (!container) return;
+
+    const pendingItems = state.itinerary.filter((item) => Array.isArray(item.options) && item.options.length > 0);
+    if (pendingItems.length === 0) {
+      container.innerHTML = `<p class="card-meta">目前所有餐廳已確認完畢！</p>`;
+      return;
+    }
+
+    container.innerHTML = pendingItems
+      .map((item) => {
+        const currentKey = item.selectedOption || item.options[0].key;
+        const buttonsHtml = item.options
+          .map((opt) => {
+            const active = opt.key === currentKey;
+            return `
+              <button
+                type="button"
+                class="meal-option-btn ${active ? "is-selected" : ""}"
+                data-switch-item="${escapeHtml(item.id)}"
+                data-switch-opt="${escapeHtml(opt.key)}"
+                aria-pressed="${active}"
+              >
+                <div class="meal-option-top">
+                  <span class="meal-option-tag">${escapeHtml(opt.label)}</span>
+                  ${active ? `<span class="meal-option-check">已選</span>` : ""}
+                </div>
+                <span class="meal-option-name">${escapeHtml(opt.name)}</span>
+                <span class="meal-option-sub">${escapeHtml(opt.shortDesc || "")}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="overview-pending-item">
+            <div class="overview-pending-head">
+              <span class="overview-pending-label">${escapeHtml(item.mealTitle || item.name)}</span>
+              <button type="button" class="overview-pending-jump" data-jump-day="${item.day}">
+                查看 Day ${item.day} →
+              </button>
+            </div>
+            <div class="meal-switcher-grid">
+              ${buttonsHtml}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-switch-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectPendingMealOption(btn.dataset.switchItem, btn.dataset.switchOpt, false);
+      });
+    });
+
+    container.querySelectorAll("[data-jump-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeDay = Number(btn.dataset.jumpDay);
+        renderDayStrip();
+        renderItineraryList();
+        const drawer = container.closest("details");
+        if (drawer) drawer.open = false;
+      });
+    });
   }
 
   function renderDayStrip() {
@@ -421,8 +954,44 @@
 
     listEl.innerHTML = dayItems
       .map((item) => {
+        const hasOptions = Array.isArray(item.options) && item.options.length > 0;
+        const currentKey = item.selectedOption || (hasOptions ? item.options[0].key : "");
+
+        const mealSwitcherBlock = hasOptions
+          ? `
+            <div class="meal-switcher">
+              <div class="meal-switcher-header">
+                <span>🍽️ 未定餐廳 2 選 1（點擊即時切換導航地址）</span>
+              </div>
+              <div class="meal-switcher-grid">
+                ${item.options
+                  .map((opt) => {
+                    const active = opt.key === currentKey;
+                    return `
+                      <button
+                        type="button"
+                        class="meal-option-btn ${active ? "is-selected" : ""}"
+                        data-card-switch-id="${escapeHtml(item.id)}"
+                        data-card-switch-opt="${escapeHtml(opt.key)}"
+                        aria-pressed="${active}"
+                      >
+                        <div class="meal-option-top">
+                          <span class="meal-option-tag">${escapeHtml(opt.label)}</span>
+                          ${active ? `<span class="meal-option-check">目前選擇</span>` : ""}
+                        </div>
+                        <span class="meal-option-name">${escapeHtml(opt.name)}</span>
+                        <span class="meal-option-sub">${escapeHtml(opt.shortDesc || "")}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `
+          : "";
+
         const naverQuery = encodeURIComponent(item.address || item.name);
-        const naverUrl = `https://map.naver.com/p/search/${naverQuery}`;
+        const naverUrl = `[https://map.naver.com/p/search/$](https://map.naver.com/p/search/$){naverQuery}`;
         const addressBlock = item.address
           ? `
             <div class="address-row">
@@ -444,21 +1013,29 @@
           : "";
 
         return `
-          <article class="stop-card" data-item-id="${escapeHtml(item.id)}">
+          <article class="stop-card ${hasOptions ? "has-options" : ""}" data-item-id="${escapeHtml(item.id)}">
             <div class="stop-top">
               <div class="stop-meta-left">
                 <span class="stop-time">${escapeHtml(item.time)}</span>
                 <span class="stop-category" data-cat="${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
+                ${hasOptions ? `<span class="stop-pending-badge">2 選 1 切換</span>` : ""}
               </div>
               <button type="button" class="stop-edit-btn" data-edit-id="${escapeHtml(item.id)}">編輯</button>
             </div>
             <h4 class="stop-name">${escapeHtml(item.name)}</h4>
+            ${mealSwitcherBlock}
             ${addressBlock}
             ${noteBlock}
           </article>
         `;
       })
       .join("");
+
+    listEl.querySelectorAll("[data-card-switch-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectPendingMealOption(btn.dataset.cardSwitchId, btn.dataset.cardSwitchOpt, false);
+      });
+    });
 
     listEl.querySelectorAll("[data-copy-addr]").forEach((btn) => {
       btn.addEventListener("click", () => copyText(btn.dataset.copyAddr, "已複製韓文地址！"));
@@ -514,6 +1091,10 @@
   }
 
   function initItineraryEvents() {
+    document.querySelectorAll("[data-copy-overview]").forEach((btn) => {
+      btn.addEventListener("click", () => copyText(btn.dataset.copyOverview, "已複製住宿韓文地址！"));
+    });
+
     $("open-add-modal-btn").addEventListener("click", () => openItemModal(null, state.activeDay));
     $("close-item-modal-btn").addEventListener("click", closeItemModal);
     $("cancel-item-btn").addEventListener("click", closeItemModal);
@@ -536,7 +1117,8 @@
       if (id) {
         const idx = state.itinerary.findIndex((x) => x.id === id);
         if (idx !== -1) {
-          state.itinerary[idx] = { id, day, time, name, category, address, note };
+          const existing = state.itinerary[idx];
+          state.itinerary[idx] = { ...existing, id, day, time, name, category, address, note };
           showToast("已更新行程！");
         }
       } else {
@@ -557,6 +1139,7 @@
       state.activeDay = day;
       renderDayStrip();
       renderItineraryList();
+      renderOverviewPendingMeals();
       closeItemModal();
     });
 
@@ -568,17 +1151,19 @@
       saveItinerary();
       renderDayStrip();
       renderItineraryList();
+      renderOverviewPendingMeals();
       closeItemModal();
       showToast("已刪除行程");
     });
 
     $("reset-itinerary-btn").addEventListener("click", () => {
-      if (!confirm("確定將行程表重設為預設嘅 5 日示範行程？現有修改將會覆蓋。")) return;
-      state.itinerary = DEFAULT_ITINERARY.map((item) => ({ ...item }));
+      if (!confirm("確定將行程表重設為預設 12/31–01/04 跨年行程？現有修改將會覆蓋。")) return;
+      state.itinerary = cloneDefaultItinerary();
       saveItinerary();
       renderDayStrip();
       renderItineraryList();
-      showToast("已重設為預設示範行程");
+      renderOverviewPendingMeals();
+      showToast("已重設為預設跨年行程");
     });
 
     // Share / Backup Modal
@@ -638,6 +1223,7 @@
           }
           renderDayStrip();
           renderItineraryList();
+          renderOverviewPendingMeals();
           shareModal.hidden = true;
           showToast("已成功匯入行程備份！");
         } catch {
@@ -698,19 +1284,19 @@
     if (avgTemp < 5) {
       summary = "天氣寒冷，建議以厚羽絨及多層保暖穿搭為主。";
       tips.push("內搭發熱衣＋針織毛衣，外穿厚羽絨或長身防風大衣。");
-      tips.push("海邊體感溫度更低，可帶備圍巾、冷帽同保暖手套。");
+      tips.push("海邊及 1100 高地體感溫度更低，帶備圍巾、冷帽、手套同暖包。");
     } else if (avgTemp < 12) {
       summary = "氣溫偏涼，適合洋蔥式疊穿加防風外套。";
       tips.push("建議長袖上衣／薄毛衣配防風外套、風衣或輕羽絨。");
-      tips.push("入夜及山區（如山君不離）較凍，記得帶多件保暖衫。");
+      tips.push("入夜（如城山跨年倒數）及山區（1100 高地）較凍，記得帶多件保暖衫。");
     } else if (avgTemp < 18) {
       summary = "體感清涼舒適，最適合薄外套配長袖疊穿！";
       tips.push("棉質長袖、衛衣或恤衫外加牛仔褸／卡其風衣即可。");
-      tips.push("行山或行城山日出峰時可能微熱，方便脫着最實際。");
+      tips.push("室內咖啡店暖氣較足，方便脫着最實際。");
     } else if (avgTemp < 24) {
       summary = "溫暖宜人，日間輕便清爽、早晚備一件薄外套。";
       tips.push("短袖或透氣長袖襯衫配輕薄防曬開衫／風衣。");
-      tips.push("記得做好防曬，特別係去海灘同牛島踩單車。");
+      tips.push("記得做好防曬，特別係去海灘同戶外庭園。");
     } else {
       summary = "天氣炎熱，著輕薄透氣夏裝並注意補水防曬。";
       tips.push("短袖、短褲或輕盈連身裙，加太陽帽及高係數防曬。");
@@ -724,7 +1310,7 @@
     }
 
     if (maxRainProb >= 45 || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95].includes(jejuCurrent.weather_code)) {
-      tips.push("降雨機會偏高，建議帶防水外套或雨衣，並將室內景點（如 Arte Museum）作備案。");
+      tips.push("降雨／降雪機會偏高，建議帶防水外套，上 1100 高地前務必查閱交通管制公告。");
     }
 
     const tempGap = Math.abs(jejuCurrent.temperature_2m - seogwipoCurrent.temperature_2m);
@@ -739,7 +1325,6 @@
     if (!data?.jeju || !data?.seogwipo) return;
     const { jeju, seogwipo, updatedAt } = data;
 
-    // Update hero quick chip
     $("hero-temp").textContent = `${Math.round(jeju.current.temperature_2m)}°C`;
 
     const updatedLabel = updatedAt
@@ -749,7 +1334,6 @@
       ? `離線快取資料（${updatedLabel} 更新）`
       : `Open-Meteo 即時資料・${updatedLabel} 更新`;
 
-    // Render current cards
     const cardsHtml = [CITIES.jeju, CITIES.seogwipo]
       .map((city) => {
         const cur = data[city.key].current;
@@ -790,12 +1374,10 @@
       .join("");
     $("weather-current-grid").innerHTML = cardsHtml;
 
-    // Render clothing advice
     const advice = buildClothingAdvice(jeju.current, seogwipo.current, jeju.daily);
     $("advice-summary").textContent = advice.summary;
     $("advice-list").innerHTML = advice.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
 
-    // Render 5-day forecast for selected city
     renderForecastList();
   }
 
@@ -846,7 +1428,7 @@
 
   async function fetchCityWeather(city) {
     const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
+      `[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){city.lat}&longitude=${city.lon}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
       `&timezone=Asia%2FSeoul&forecast_days=5`;
@@ -939,7 +1521,7 @@
 
   async function fetchLiveExchangeRate(showMsg = false) {
     try {
-      const res = await fetch("https://open.er-api.com/v6/latest/KRW");
+      const res = await fetch("[https://open.er-api.com/v6/latest/KRW](https://open.er-api.com/v6/latest/KRW)");
       if (!res.ok) throw new Error("Rate API error");
       const json = await res.json();
       const hkd = json?.rates?.HKD;
@@ -1115,56 +1697,3 @@
       btn.addEventListener("click", () => {
         state.checklistFilter = btn.dataset.filter;
         document.querySelectorAll(".filter-pill[data-filter]").forEach((b) => {
-          b.classList.toggle("is-active", b.dataset.filter === state.checklistFilter);
-        });
-        renderChecklist();
-      });
-    });
-
-    $("uncheck-all-btn").addEventListener("click", () => {
-      if (!confirm("確定取消所有已剔選項目？")) return;
-      state.checklist.forEach((x) => {
-        x.done = false;
-      });
-      saveChecklist();
-      renderChecklist();
-      showToast("已重設剔選狀態");
-    });
-
-    $("reset-checklist-btn").addEventListener("click", () => {
-      if (!confirm("確定將執喼清單重設為預設項目？自訂項目將會清除。")) return;
-      state.checklist = DEFAULT_CHECKLIST.map((item) => ({ ...item }));
-      saveChecklist();
-      renderChecklist();
-      showToast("已重設預設執喼清單");
-    });
-  }
-
-  // ================= BOOTSTRAP =================
-  function init() {
-    initTabs();
-    loadItineraryFromStorageOrHash();
-    renderDayStrip();
-    renderItineraryList();
-    initItineraryEvents();
-    initWeatherEvents();
-    initConverterEvents();
-    initChecklistEvents();
-
-    // Load live weather (and exchange rate silently on first visit if not customized)
-    loadWeather();
-    if (!safeReadJSON(STORAGE_KEYS.rate, null)) {
-      fetchLiveExchangeRate(false);
-    }
-
-    // Close modals with Escape key
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        $("item-modal").hidden = true;
-        $("share-modal").hidden = true;
-      }
-    });
-  }
-
-  init();
-})();
