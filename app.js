@@ -671,7 +671,7 @@
     }
 
     function createFlake(randomY = false) {
-      const layer = Math.random(); // 0 = far, 1 = close
+      const layer = Math.random();
       return {
         x: Math.random() * (width || window.innerWidth),
         y: randomY ? Math.random() * (height || window.innerHeight) : -10,
@@ -991,7 +991,7 @@
           : "";
 
         const naverQuery = encodeURIComponent(item.address || item.name);
-        const naverUrl = `[https://map.naver.com/p/search/$](https://map.naver.com/p/search/$){naverQuery}`;
+        const naverUrl = `https://map.naver.com/p/search/${naverQuery}`;
         const addressBlock = item.address
           ? `
             <div class="address-row">
@@ -1428,7 +1428,7 @@
 
   async function fetchCityWeather(city) {
     const url =
-      `[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){city.lat}&longitude=${city.lon}` +
+      `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
       `&timezone=Asia%2FSeoul&forecast_days=5`;
@@ -1521,7 +1521,7 @@
 
   async function fetchLiveExchangeRate(showMsg = false) {
     try {
-      const res = await fetch("[https://open.er-api.com/v6/latest/KRW](https://open.er-api.com/v6/latest/KRW)");
+      const res = await fetch("https://open.er-api.com/v6/latest/KRW");
       if (!res.ok) throw new Error("Rate API error");
       const json = await res.json();
       const hkd = json?.rates?.HKD;
@@ -1697,3 +1697,56 @@
       btn.addEventListener("click", () => {
         state.checklistFilter = btn.dataset.filter;
         document.querySelectorAll(".filter-pill[data-filter]").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.filter === state.checklistFilter);
+        });
+        renderChecklist();
+      });
+    });
+
+    $("uncheck-all-btn").addEventListener("click", () => {
+      if (!confirm("確定取消所有已剔選項目？")) return;
+      state.checklist.forEach((x) => {
+        x.done = false;
+      });
+      saveChecklist();
+      renderChecklist();
+      showToast("已重設剔選狀態");
+    });
+
+    $("reset-checklist-btn").addEventListener("click", () => {
+      if (!confirm("確定將執喼清單重設為預設項目？自訂項目將會清除。")) return;
+      state.checklist = DEFAULT_CHECKLIST.map((item) => ({ ...item }));
+      saveChecklist();
+      renderChecklist();
+      showToast("已重設預設執喼清單");
+    });
+  }
+
+  // ================= BOOTSTRAP =================
+  function init() {
+    initSnowfall();
+    initTabs();
+    loadItineraryFromStorageOrHash();
+    renderDayStrip();
+    renderItineraryList();
+    renderOverviewPendingMeals();
+    initItineraryEvents();
+    initWeatherEvents();
+    initConverterEvents();
+    initChecklistEvents();
+
+    loadWeather();
+    if (!safeReadJSON(STORAGE_KEYS.rate, null)) {
+      fetchLiveExchangeRate(false);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("item-modal").hidden = true;
+        $("share-modal").hidden = true;
+      }
+    });
+  }
+
+  init();
+})();
