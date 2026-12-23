@@ -3,221 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d6ea8" />
-  <meta name="description" content="專為手機設計的濟州島五日自駕遊單頁網站：分日行程表與 Naver Map 韓文地址複製、Open-Meteo 即時天氣及穿衣建議、韓圜兌港幣換算器與執喼 Checklist。" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="濟州自駕遊" />
-  <title>濟州島自駕遊｜專屬手機旅遊手冊</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d6ea8'/%3E%3Ccircle cx='32' cy='35' r='17' fill='%23f97316'/%3E%3Cpath d='M32 18c0-5 5-9 10-8-2 5-6 8-10 8z' fill='%2322c55e'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#134572" />
+  <title>濟州島冬日跨年自駕遊 2026–2027｜Jeju Winter Companion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Winter Snowfall Canvas Overlay -->
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
   <div class="app-shell">
     <!-- Hero Header -->
     <header class="hero">
-      <img src="assets/jeju-hero.jpg" alt="濟州島海岸、柑橘與城山日出峰風景" class="hero-img" />
-      <div class="hero-overlay"></div>
-      <div class="hero-content container">
+      <img
+        class="hero-img"
+        src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=1600&q=80"
+        alt="濟州島冬日雪景與海岸"
+        onerror="this.style.display='none'"
+      />
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-frost-glint" aria-hidden="true"></div>
+
+      <div class="container hero-content">
         <div class="hero-top-row">
-          <div class="hero-weather-chip" id="hero-weather-chip" role="button" tabindex="0" aria-label="查看濟州即時天氣">
-            <span class="chip-city">濟州</span>
-            <span class="chip-temp tabular-nums" id="hero-temp">--°</span>
+          <div class="hero-left-chips">
+            <div class="hero-weather-chip" id="hero-weather-chip" role="button" tabindex="0" aria-label="查看濟州即時天氣">
+              <span class="chip-city">濟州市</span>
+              <span class="chip-temp tabular-nums" id="hero-temp">--°C</span>
+            </div>
+            <button type="button" class="hero-snow-btn is-on" id="snow-toggle-btn" aria-pressed="true" aria-label="開關飄雪特效">
+              <span aria-hidden="true">❄️</span>
+              <span id="snow-toggle-label">飄雪 ON</span>
+            </button>
           </div>
-          <button type="button" class="hero-share-btn" id="open-share-btn" aria-label="分享或備份行程">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+          <button type="button" class="hero-share-btn" id="open-share-btn" aria-label="分享與同步行程">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="18" cy="5" r="3"></circle>
               <circle cx="6" cy="12" r="3"></circle>
               <circle cx="18" cy="19" r="3"></circle>
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
             </svg>
-            <span>分享行程</span>
+            <span>同步／分享</span>
           </button>
         </div>
+
         <div class="hero-title-group">
-          <h1 class="hero-title">濟州島自駕遊</h1>
-          <p class="hero-subtitle">5 日經典環島路線・即時天氣與實用工具箱</p>
+          <div class="hero-season-pill">
+            <span>❄️ 2026.12.31 – 2027.01.04</span>
+            <span>・</span>
+            <span>5D4N 自駕跨年</span>
+          </div>
+          <h1 class="hero-title">濟州島冬日自駕手冊</h1>
+          <p class="hero-subtitle">城山跨年煙花・山茶花雪景・1100 高地・一鍵切換未定餐廳</p>
         </div>
       </div>
     </header>
 
-    <!-- Desktop / Tablet Tab Nav -->
-    <nav class="desktop-nav container" aria-label="主要功能導覽">
-      <div class="desktop-nav-inner">
-        <button type="button" class="nav-tab is-active" data-tab="itinerary" id="desktop-tab-itinerary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
-            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
-            <line x1="9" y1="12" x2="15" y2="12"></line>
-            <line x1="9" y1="16" x2="13" y2="16"></line>
-          </svg>
-          <span>行程表</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="weather" id="desktop-tab-weather">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="M20 12h2"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-            <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"></path>
-            <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"></path>
-          </svg>
-          <span>天氣與穿衣</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="toolkit" id="desktop-tab-toolkit">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            <line x1="12" y1="12" x2="12" y2="16"></line>
-            <line x1="10" y1="14" x2="14" y2="14"></line>
-          </svg>
-          <span>實用工具箱</span>
-        </button>
+    <!-- Desktop Top Navigation -->
+    <nav class="desktop-nav" aria-label="主要導覽">
+      <div class="container">
+        <div class="desktop-nav-inner">
+          <button type="button" class="nav-tab is-active" data-tab="itinerary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>5 日行程</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="weather">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+            </svg>
+            <span>天氣穿搭</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="toolkit">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>匯率＆執喼</span>
+          </button>
+        </div>
       </div>
     </nav>
 
-    <!-- Main Views -->
-    <main class="main-content container">
-      <!-- ==================== ITINERARY TAB ==================== -->
-      <section id="panel-itinerary" class="tab-panel is-active" aria-labelledby="itinerary-heading">
+    <!-- Main Content -->
+    <main class="container main-content">
+      <!-- ==================== TAB 1: ITINERARY ==================== -->
+      <section class="tab-panel is-active" id="panel-itinerary" aria-label="5 日自駕行程表">
+        <!-- Collapsible Overview & Quick Pending Meal Switcher -->
+        <details class="overview-drawer" open>
+          <summary class="overview-summary">
+            <div class="overview-summary-left">
+              <span class="overview-badge">行前總覽</span>
+              <span class="overview-summary-title">航班、租車、4 晚住宿＆未定三餐一鍵切換</span>
+            </div>
+            <svg class="overview-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </summary>
+
+          <div class="overview-body">
+            <div class="overview-grid">
+              <!-- Box 1: Pending Meals Quick Switcher + Flights & Car -->
+              <div class="overview-box">
+                <h3 class="overview-box-title">🍽️ 未定三餐 2 選 1（即時切換）</h3>
+                <div class="overview-pending-list" id="overview-pending-meals"></div>
+
+                <h3 class="overview-box-title" style="margin-top: 14px;">✈️ 航班＆自駕資料</h3>
+                <ul class="overview-list">
+                  <li>去程 12/31：<code>Jin Air LJ954</code> 02:10 HKG → 06:10 CJU</li>
+                  <li>回程 01/04：<code>HK Express UO641</code> 20:00 CJU → 22:30 HKG</li>
+                  <li>租車：<code>SK Rent-a-car</code> Kia Seltos（已購 Full CDW 全險）</li>
+                  <li>重點提醒：27/12 查城山日出節泊車公告；1/2 上 1100 高地前查路況；1/3 晚去 Fortyfive 酒吧務必搭的士</li>
+                </ul>
+              </div>
+
+              <!-- Box 2: 4 Nights Accommodation -->
+              <div class="overview-box">
+                <h3 class="overview-box-title">🏠 4 晚住宿一覽（一鍵複製／導航）</h3>
+                <div class="stay-list">
+                  <div class="stay-item">
+                    <div class="stay-head">
+                      <span class="stay-night">Night 1｜12/31 – 01/01（城山）</span>
+                      <span class="stay-time">Check-out 09:30</span>
+                    </div>
+                    <div class="stay-name">서귀포감성숙소 제주독채펜션 바다점</div>
+                    <div class="address-row">
+                      <span class="address-text">제주특별자치도 서귀포시 성산읍 일주동로 5177-20</span>
+                      <div class="address-actions">
+                        <button type="button" class="addr-btn" data-copy-overview="제주특별자치도 서귀포시 성산읍 일주동로 5177-20">複製</button>
+                        <a class="addr-btn is-map" href="https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C%20%EC%84%B1%EC%82%B0%EC%9D%8D%20%EC%9D%BC%EC%A3%BC%EB%8F%99%EB%A1%9C%205177-20" target="_blank" rel="noopener noreferrer">Naver</a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="stay-item">
+                    <div class="stay-head">
+                      <span class="stay-night">Night 2｜01/01 – 01/02（安德）</span>
+                      <span class="stay-time">Check-out 09:30</span>
+                    </div>
+                    <div class="stay-name">제주 하뭄 (Airbnb)</div>
+                    <div class="address-row">
+                      <span class="address-text">제주특별자치도 서귀포시 안덕면 서광리 204-1</span>
+                      <div class="address-actions">
+                        <button type="button" class="addr-btn" data-copy-overview="제주특별자치도 서귀포시 안덕면 서광리 204-1">複製</button>
+                        <a class="addr-btn is-map" href="https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C%20%EC%95%88%EB%8D%95%EB%A9%B4%20%EC%84%9C%EA%B4%91%EB%A6%AC%20204-1" target="_blank" rel="noopener noreferrer">Naver</a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="stay-item">
+                    <div class="stay-head">
+                      <span class="stay-night">Night 3–4｜01/02 – 01/04（濟州市）</span>
+                      <span class="stay-time">1/2 17:30 遲到入住</span>
+                    </div>
+                    <div class="stay-name">Jeju Banhakra Pension (봉개동)</div>
+                    <div class="address-row">
+                      <span class="address-text">제주특별자치도 제주시 명림로 61</span>
+                      <div class="address-actions">
+                        <button type="button" class="addr-btn" data-copy-overview="제주특별자치도 제주시 명림로 61">複製</button>
+                        <a class="addr-btn is-map" href="https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%A0%9C%EC%A3%BC%EC%8B%9C%20%EB%AA%85%EB%A6%BC%EB%A1%9C%2061" target="_blank" rel="noopener noreferrer">Naver</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div class="section-header">
           <div>
-            <h2 id="itinerary-heading" class="section-title">分日行程表</h2>
-            <p class="section-desc">一鍵複製韓文地址貼入 Naver Map 導航</p>
+            <h2 class="section-title">每日自駕時間表</h2>
+            <p class="section-desc">點擊選項卡可即時切換「未定三餐」餐廳並更新 Naver Map 導航</p>
           </div>
-          <button type="button" class="btn btn-primary" id="open-add-modal-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>新增行程</span>
+          <button type="button" class="btn btn-primary btn-sm" id="open-add-modal-btn">
+            + 新增行程
           </button>
         </div>
 
-        <!-- Day Switcher -->
+        <!-- Day Selector Pills -->
         <div class="day-strip" id="day-strip" role="tablist" aria-label="選擇行程日數"></div>
 
-        <!-- Selected Day Banner -->
+        <!-- Day Area Summary Banner -->
         <div class="day-summary-card" id="day-summary-card"></div>
 
-        <!-- Itinerary List -->
+        <!-- Timeline Cards -->
         <div class="timeline" id="itinerary-list"></div>
 
-        <!-- Utility Footer for Itinerary -->
         <div class="section-footer-actions">
           <button type="button" class="btn btn-ghost-subtle" id="reset-itinerary-btn">
-            重設為預設示範行程
+            重設為預設 12/31–01/04 跨年行程
           </button>
         </div>
       </section>
 
-      <!-- ==================== WEATHER TAB ==================== -->
-      <section id="panel-weather" class="tab-panel" aria-labelledby="weather-heading" hidden>
+      <!-- ==================== TAB 2: WEATHER ==================== -->
+      <section class="tab-panel" id="panel-weather" aria-label="濟州即時天氣與穿搭" hidden>
         <div class="section-header">
           <div>
-            <h2 id="weather-heading" class="section-title">即時天氣與穿衣建議</h2>
-            <p class="section-desc" id="weather-updated-at">資料來源：Open-Meteo（濟州市・西歸浦市）</p>
+            <h2 class="section-title">濟州即時天氣與穿搭</h2>
+            <p class="section-desc" id="weather-updated-at">正在載入即時天氣...</p>
           </div>
-          <button type="button" class="btn btn-secondary" id="refresh-weather-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
-              <polyline points="21 3 21 8 16 8"></polyline>
-            </svg>
-            <span>更新</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-weather-btn">
+            重新整理
           </button>
         </div>
 
-        <div id="weather-error" class="alert-banner alert-error" hidden>
-          <span id="weather-error-text">未能取得最新天氣資料，請稍後再試。</span>
+        <div class="alert-banner alert-error" id="weather-error" hidden>
+          <span id="weather-error-text">無法取得即時天氣，請檢查網絡連線。</span>
           <button type="button" class="alert-retry-btn" id="weather-retry-btn">重試</button>
         </div>
 
-        <!-- Current Weather Cards -->
         <div class="weather-current-grid" id="weather-current-grid">
-          <div class="card skeleton-card">正在載入濟州市天氣...</div>
-          <div class="card skeleton-card">正在載入西歸浦市天氣...</div>
+          <div class="card skeleton-card">正在讀取濟州市與西歸浦市氣象資料...</div>
         </div>
 
-        <!-- Clothing Recommendation Card -->
-        <div class="card advice-card" id="clothing-advice-card">
+        <!-- Clothing Advice Card -->
+        <div class="card advice-card">
           <div class="advice-header">
             <span class="advice-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
               </svg>
             </span>
-            <h3 class="advice-title">今日穿衣貼士</h3>
+            <h3 class="advice-title">冬日自駕＆跨年穿搭建議</h3>
           </div>
-          <p class="advice-summary" id="advice-summary">正在根據最新氣溫與風速分析穿衣建議...</p>
+          <p class="advice-summary" id="advice-summary">正在分析氣溫與風速...</p>
           <ul class="advice-list" id="advice-list"></ul>
         </div>
 
-        <!-- 5-Day Forecast Selector & List -->
-        <div class="card forecast-card">
+        <!-- 5-Day Forecast -->
+        <div class="card">
           <div class="forecast-header">
-            <h3 class="card-title">未來 5 日預報</h3>
-            <div class="segmented-control" role="tablist" aria-label="選擇預報城市">
-              <button type="button" class="seg-btn is-active" data-city="jeju" id="forecast-city-jeju">濟州市</button>
-              <button type="button" class="seg-btn" data-city="seogwipo" id="forecast-city-seogwipo">西歸浦市</button>
+            <div>
+              <h3 class="card-title">未來 5 日天氣預報</h3>
+              <p class="card-meta">切換查看南北岸日夜溫差與降雨機率</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="切換預報城市">
+              <button type="button" class="seg-btn is-active" data-city="jeju">濟州市</button>
+              <button type="button" class="seg-btn" data-city="seogwipo">西歸浦市</button>
             </div>
           </div>
           <div class="forecast-list" id="forecast-list"></div>
         </div>
       </section>
 
-      <!-- ==================== TOOLKIT TAB ==================== -->
-      <section id="panel-toolkit" class="tab-panel" aria-labelledby="toolkit-heading" hidden>
+      <!-- ==================== TAB 3: TOOLKIT ==================== -->
+      <section class="tab-panel" id="panel-toolkit" aria-label="匯率換算與執喼清單" hidden>
         <div class="section-header">
           <div>
-            <h2 id="toolkit-heading" class="section-title">實用旅遊工具箱</h2>
-            <p class="section-desc">匯率換算與執喼清單自動儲存於本機瀏覽器</p>
+            <h2 class="section-title">匯率＆冬日執喼清單</h2>
+            <p class="section-desc">食飯購物即時心算 KRW/HKD，出發前逐項剔選執喼</p>
           </div>
         </div>
 
         <div class="toolkit-grid">
-          <!-- Currency Converter Card -->
-          <div class="card converter-card">
+          <!-- Currency Converter -->
+          <div class="card">
             <div class="card-head-row">
               <div>
-                <h3 class="card-title">韓圜 ⇄ 港幣換算器</h3>
+                <h3 class="card-title">韓圜 ↔ 港幣換算</h3>
                 <p class="card-meta" id="rate-source-text">參考匯率：1 HKD ≈ 178.6 KRW</p>
               </div>
-              <button type="button" class="icon-btn" id="refresh-rate-btn" title="更新最新參考匯率" aria-label="更新最新參考匯率">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
-                  <polyline points="21 3 21 8 16 8"></polyline>
-                </svg>
-              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-rate-btn">更新匯率</button>
             </div>
 
             <div class="converter-fields">
               <div class="currency-box">
                 <div class="currency-label-row">
-                  <label for="input-krw" class="currency-code">KRW 韓圜</label>
+                  <span class="currency-code">韓圜 KRW</span>
                   <span class="currency-symbol">₩</span>
                 </div>
-                <input type="number" id="input-krw" class="currency-input tabular-nums" inputmode="decimal" placeholder="10000" min="0" step="any" />
+                <input type="number" inputmode="decimal" class="currency-input tabular-nums" id="input-krw" placeholder="0" aria-label="輸入韓圜金額" />
               </div>
 
-              <div class="converter-divider">
-                <span class="converter-swap-badge" aria-hidden="true">⇅</span>
+              <div class="converter-divider" aria-hidden="true">
+                <span class="converter-swap-badge">⇅</span>
               </div>
 
               <div class="currency-box is-hkd">
                 <div class="currency-label-row">
-                  <label for="input-hkd" class="currency-code">HKD 港幣</label>
+                  <span class="currency-code">港幣 HKD</span>
                   <span class="currency-symbol">HK$</span>
                 </div>
-                <input type="number" id="input-hkd" class="currency-input tabular-nums" inputmode="decimal" placeholder="56.0" min="0" step="any" />
+                <input type="number" inputmode="decimal" class="currency-input tabular-nums" id="input-hkd" placeholder="0.00" aria-label="輸入港幣金額" />
               </div>
             </div>
 
             <div class="quick-amounts" aria-label="常用韓圜金額">
+              <button type="button" class="chip-btn" data-krw="1000">₩1,000</button>
               <button type="button" class="chip-btn" data-krw="5000">₩5,000</button>
               <button type="button" class="chip-btn" data-krw="10000">₩10,000</button>
               <button type="button" class="chip-btn" data-krw="30000">₩30,000</button>
@@ -227,20 +309,20 @@
             </div>
 
             <div class="rate-editor">
-              <label for="input-custom-rate" class="rate-editor-label">自訂匯率（每 ₩1,000 兌 HKD）</label>
+              <label class="rate-editor-label" for="input-custom-rate">自訂匯率（每 ₩1,000 兌多少 HKD）</label>
               <div class="rate-editor-row">
-                <input type="number" id="input-custom-rate" class="form-input tabular-nums" inputmode="decimal" step="0.01" min="0.1" max="50" />
+                <input type="number" step="0.01" inputmode="decimal" class="form-input tabular-nums" id="input-custom-rate" />
                 <button type="button" class="btn btn-secondary btn-sm" id="apply-rate-btn">套用</button>
               </div>
             </div>
           </div>
 
-          <!-- Packing Checklist Card -->
-          <div class="card checklist-card">
+          <!-- Packing Checklist -->
+          <div class="card">
             <div class="card-head-row">
               <div>
-                <h3 class="card-title">出發前執喼 Checklist</h3>
-                <p class="card-meta tabular-nums" id="checklist-stats">已完成 0 / 0 項</p>
+                <h3 class="card-title">冬日濟州執喼清單</h3>
+                <p class="card-meta" id="checklist-stats">已完成 0 / 18 項</p>
               </div>
               <span class="progress-percent tabular-nums" id="checklist-percent">0%</span>
             </div>
@@ -249,68 +331,58 @@
               <div class="progress-fill" id="checklist-progress-fill" style="width: 0%"></div>
             </div>
 
-            <!-- Add Custom Item Form -->
             <form class="add-item-form" id="add-checklist-form">
-              <input type="text" id="new-checklist-text" class="form-input" placeholder="新增執喼項目（例如：太陽眼鏡）" maxlength="50" required />
-              <select id="new-checklist-category" class="form-select" aria-label="選擇分類">
+              <input type="text" class="form-input" id="new-checklist-text" placeholder="新增必帶物品（例如：暖包、轉換插頭）..." maxlength="80" required />
+              <select class="form-select" id="new-checklist-category" aria-label="選擇物品分類">
                 <option value="證件與自駕">證件與自駕</option>
                 <option value="電子設備">電子設備</option>
                 <option value="衣物配件">衣物配件</option>
                 <option value="護膚與藥品">護膚與藥品</option>
-                <option value="其他必備">其他必備</option>
+                <option value="其他必備" selected>其他必備</option>
               </select>
               <button type="submit" class="btn btn-primary btn-sm">加入</button>
             </form>
 
-            <!-- Filter Tabs -->
-            <div class="filter-bar" role="tablist" aria-label="篩選執喼清單">
-              <button type="button" class="filter-pill is-active" data-filter="all" id="filter-all">全部</button>
-              <button type="button" class="filter-pill" data-filter="todo" id="filter-todo">未執</button>
-              <button type="button" class="filter-pill" data-filter="done" id="filter-done">已執</button>
+            <div class="filter-bar" role="group" aria-label="篩選清單項目">
+              <button type="button" class="filter-pill is-active" data-filter="all">全部</button>
+              <button type="button" class="filter-pill" data-filter="todo">未執</button>
+              <button type="button" class="filter-pill" data-filter="done">已執</button>
             </div>
 
-            <!-- Grouped Checklist -->
-            <div id="checklist-container" class="checklist-groups"></div>
+            <div class="checklist-groups" id="checklist-container"></div>
 
             <div class="checklist-footer">
-              <button type="button" class="btn btn-ghost-subtle btn-sm" id="uncheck-all-btn">全部取消剔選</button>
-              <button type="button" class="btn btn-ghost-subtle btn-sm" id="reset-checklist-btn">重設預設清單</button>
+              <button type="button" class="btn btn-ghost-subtle" id="uncheck-all-btn">全部取消剔選</button>
+              <button type="button" class="btn btn-ghost-subtle" id="reset-checklist-btn">重設預設清單</button>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Mobile Navigation Bar -->
-    <nav class="bottom-nav" aria-label="手機底部導覽列">
-      <button type="button" class="bottom-nav-btn is-active" data-tab="itinerary" id="mobile-tab-itinerary">
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="手機底部導覽">
+      <button type="button" class="bottom-nav-btn is-active" data-tab="itinerary">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
-          <rect x="9" y="3" width="6" height="4" rx="1"></rect>
-          <line x1="9" y1="12" x2="15" y2="12"></line>
-          <line x1="9" y1="16" x2="13" y2="16"></line>
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        <span>行程表</span>
+        <span>5 日行程</span>
       </button>
-      <button type="button" class="bottom-nav-btn" data-tab="weather" id="mobile-tab-weather">
+      <button type="button" class="bottom-nav-btn" data-tab="weather">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2v2"></path>
-          <path d="m4.93 4.93 1.41 1.41"></path>
-          <path d="M20 12h2"></path>
-          <path d="m19.07 4.93-1.41 1.41"></path>
-          <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"></path>
-          <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"></path>
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
         </svg>
-        <span>天氣穿衣</span>
+        <span>天氣穿搭</span>
       </button>
-      <button type="button" class="bottom-nav-btn" data-tab="toolkit" id="mobile-tab-toolkit">
+      <button type="button" class="bottom-nav-btn" data-tab="toolkit">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          <line x1="12" y1="12" x2="12" y2="16"></line>
-          <line x1="10" y1="14" x2="14" y2="14"></line>
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
         </svg>
-        <span>工具箱</span>
+        <span>匯率＆執喼</span>
       </button>
     </nav>
   </div>
@@ -328,17 +400,17 @@
           </svg>
         </button>
       </div>
-      <form id="itinerary-form" class="modal-form">
+      <form class="modal-form" id="itinerary-form">
         <input type="hidden" id="form-item-id" />
         <div class="form-row-2">
           <div class="form-group">
-            <label for="form-day" class="form-label">日期</label>
-            <select id="form-day" class="form-select" required>
-              <option value="1">Day 1</option>
-              <option value="2">Day 2</option>
-              <option value="3">Day 3</option>
-              <option value="4">Day 4</option>
-              <option value="5">Day 5</option>
+            <label for="form-day" class="form-label">日程 Day</label>
+            <select id="form-day" class="form-select">
+              <option value="1">Day 1（12/31 城山）</option>
+              <option value="2">Day 2（01/01 西歸浦）</option>
+              <option value="3">Day 3（01/02 1100高地）</option>
+              <option value="4">Day 4（01/03 涯月蓮洞）</option>
+              <option value="5">Day 5（01/04 舊城返港）</option>
             </select>
           </div>
           <div class="form-group">
@@ -347,11 +419,11 @@
           </div>
         </div>
         <div class="form-group">
-          <label for="form-name" class="form-label">地點名稱</label>
-          <input type="text" id="form-name" class="form-input" placeholder="例如：涯月邑 Bomnal 咖啡店" maxlength="60" required />
+          <label for="form-name" class="form-label">地點／活動名稱</label>
+          <input type="text" id="form-name" class="form-input" placeholder="例如：涯月海邊咖啡店" maxlength="80" required />
         </div>
         <div class="form-group">
-          <label for="form-category" class="form-label">類別</label>
+          <label for="form-category" class="form-label">分類</label>
           <select id="form-category" class="form-select">
             <option value="景點">景點</option>
             <option value="咖啡店">咖啡店</option>
@@ -362,12 +434,12 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="form-address" class="form-label">韓文地址（用於 Naver Map 導航）</label>
+          <label for="form-address" class="form-label">韓文地址／店名（用於 Naver Map 導航）</label>
           <input type="text" id="form-address" class="form-input" placeholder="例如：제주특별자치도 제주시 애월읍 애월로1길 25" maxlength="120" />
         </div>
         <div class="form-group">
           <label for="form-note" class="form-label">備註（泊車、必食推介、預約提醒）</label>
-          <textarea id="form-note" class="form-textarea" rows="3" placeholder="寫低小貼士、泊車位置或想試嘅食物..." maxlength="240"></textarea>
+          <textarea id="form-note" class="form-textarea" rows="3" placeholder="寫低小貼士、泊車位置或想試嘅食物..." maxlength="280"></textarea>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-danger-ghost" id="delete-item-btn" hidden>刪除此項</button>
@@ -394,7 +466,7 @@
         </button>
       </div>
       <div class="share-modal-body">
-        <p class="share-desc">修改咗行程想同步畀 Karpik 睇？因為資料儲存喺各自手機瀏覽器，你可以用下面<strong>一鍵產生專屬分享連結</strong>，對方打開條 Link 就會即刻載入你最新嘅行程！</p>
+        <p class="share-desc">切換咗未定餐廳或者修改咗行程想同步畀 Karpik 睇？撳下面<strong>一鍵產生專屬分享連結</strong>，對方打開條 Link 就會即刻載入你最新揀好嘅餐廳同行程序列！</p>
         <button type="button" class="btn btn-primary btn-full" id="copy-share-link-btn">
           複製最新行程分享連結
         </button>
